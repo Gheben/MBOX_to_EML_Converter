@@ -83,7 +83,11 @@ def convert_mbox_to_eml(mbox_path, output_dir, progress_callback=None, status_ca
         subject_clean = sanitize_filename(subject)
         
         # Crea un nome file unico e corto
-        filename = f"{i:05d}_{subject_clean}.eml"
+        prefix = f"{i:05d}_"
+        # Su Linux il limite di 255 byte include anche prefisso ed estensione.
+        budget = 255 - len(prefix) - len(".eml")
+        subject_clean = subject_clean.encode("utf-8")[:budget].decode("utf-8", errors="ignore")
+        filename = f"{prefix}{subject_clean}.eml"
         
         output_path = os.path.join(output_dir, filename)
 
